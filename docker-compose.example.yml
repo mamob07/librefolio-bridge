@@ -1,0 +1,22 @@
+# Esempio da adattare alla tua installazione.
+# Il bridge deve raggiungere LibreFolio e deve essere esposto in HTTPS
+# dal tuo reverse proxy (Caddy, Traefik, Nginx Proxy Manager, ...).
+
+services:
+  librefolio-bridge:
+    build: .
+    container_name: librefolio-bridge
+    restart: unless-stopped
+    env_file:
+      - .env
+    # Solo per test locale sul server. In produzione lascia che sia il
+    # reverse proxy a raggiungerlo sulla rete Docker, senza porta pubblica.
+    ports:
+      - "127.0.0.1:18080:8080"
+    # Decommenta e adatta se LibreFolio gira in un altro stack Docker:
+    # networks:
+    #   - librefolio_default
+
+# networks:
+#   librefolio_default:
+#     external: true
