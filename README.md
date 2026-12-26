@@ -15,7 +15,7 @@ sono rifiutati dal bridge stesso.
 2. Crea il file `.env` partendo da `.env.example`:
    - `LIBREFOLIO_BASE_URL`: come il bridge raggiunge LibreFolio. Sulla stessa
      rete Docker usa nome del servizio e porta interna (es.
-     `http://librefolio:6040`, da verificare con il tuo compose), altrimenti
+     `http://librefolio:6040`), altrimenti
      l'URL pubblico HTTPS della tua istanza.
    - `LIBREFOLIO_USERNAME` / `LIBREFOLIO_PASSWORD`: le tue credenziali
      LibreFolio. Se puoi, crea un utente dedicato con accesso ai soli broker
@@ -29,21 +29,30 @@ sono rifiutati dal bridge stesso.
 
    ```bash
    docker compose up -d --build
-   curl http://127.0.0.1:18080/healthz
+   curl http://127.0.0.1:6050/healthz
    ```
 
-5. Esponi il bridge in HTTPS con il tuo reverse proxy, su un dominio o
-   sottodominio dedicato, ad esempio `librefolio-bridge.tuodominio.eu`.
-   Esempio Caddy:
+5. Esponi il bridge in HTTPS con il tuo reverse proxy Nginx, su un dominio
+   o sottodominio dedicato, ad esempio `librefolio-bridge.tuodominio.eu`.
+   Il bridge ascolta sulla porta `6050` (pubblicata solo su localhost),
+   LibreFolio resta sulla `6040`. Esempio Nginx:
 
-   ```caddyfile
-   librefolio-bridge.tuodominio.eu {
-       reverse_proxy 127.0.0.1:18080
+   ```nginx
+   server {
+       listen 443 ssl;
+       server_name librefolio-bridge.tuodominio.eu;
+       # ssl_certificate / ssl_certificate_key: i tuoi certificati
+
+       location / {
+           proxy_pass http://127.0.0.1:6050;
+           proxy_set_header Host $host;
+           proxy_set_header X-Forwarded-Proto $scheme;
+       }
    }
    ```
 
-   Se il reverse proxy gira in Docker, puntarlo al container
-   `librefolio-bridge:8080` sulla rete condivisa e rimuovi la porta pubblicata.
+   Se Nginx gira in Docker sulla stessa rete del bridge, punta invece a
+   `http://librefolio-bridge:6050`.
 
 ## Test
 

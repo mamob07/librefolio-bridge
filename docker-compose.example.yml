@@ -9,10 +9,11 @@ services:
     restart: unless-stopped
     env_file:
       - .env
-    # Solo per test locale sul server. In produzione lascia che sia il
-    # reverse proxy a raggiungerlo sulla rete Docker, senza porta pubblica.
+    # Il bridge ascolta sulla 6050 nel container ed è pubblicato solo
+    # su localhost: il reverse proxy Nginx sul server lo raggiunge a
+    # 127.0.0.1:6050 e lo espone all'esterno (in HTTPS).
     ports:
-      - "127.0.0.1:18080:8080"
+      - "127.0.0.1:6050:6050"
     # Decommenta e adatta se LibreFolio gira in un altro stack Docker:
     # networks:
     #   - librefolio_default

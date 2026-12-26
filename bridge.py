@@ -60,7 +60,7 @@ BASE_URL = os.environ.get("LIBREFOLIO_BASE_URL", "").rstrip("/")
 USERNAME = read_secret("LIBREFOLIO_USERNAME")
 PASSWORD = read_secret("LIBREFOLIO_PASSWORD")
 BRIDGE_API_KEY = read_secret("BRIDGE_API_KEY")
-PORT = int(os.environ.get("PORT", "8080"))
+PORT = int(os.environ.get("PORT", "6050"))
 
 
 def check_config() -> None:
